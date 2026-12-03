@@ -7,8 +7,13 @@ public class GameBehaviour : MonoBehaviour
 {
     private int _itemsCollected = 0;
     private int _playerHealth = 10;
+    
+    public float invincibilityTime = 0.5f;
 
-    public TextMeshProUGUI healthText, itemsCollectedText, progressText;
+    public int _magSize = 30;
+    public int _currentAmmo;
+
+    public TextMeshProUGUI healthText, itemsCollectedText, progressText, ammoText;
     private string healthBaseText, itemsCollectedBaseText, progressBaseText;
 
     public Button winConButton;
@@ -34,6 +39,16 @@ public class GameBehaviour : MonoBehaviour
         }
     }
 
+    public int Ammo
+    {
+        get { return _currentAmmo;}
+        set
+        {
+            _currentAmmo = value;
+            ammoText.text = Ammo.ToString();
+        }
+    }
+
     public int HP
     {
         get { return _playerHealth; }
@@ -53,6 +68,9 @@ public class GameBehaviour : MonoBehaviour
 
     void Start()
     {
+        _currentAmmo = _magSize;
+        ammoText.text = Ammo.ToString();
+
         itemsCollectedBaseText = itemsCollectedText.text;
         UpdateText(itemsCollectedText, itemsCollectedBaseText, _itemsCollected);
 

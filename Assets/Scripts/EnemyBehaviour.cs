@@ -1,6 +1,9 @@
+using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.UI;
 
 public class EnemyBehavior : MonoBehaviour
 {
@@ -8,7 +11,17 @@ public class EnemyBehavior : MonoBehaviour
     public Transform PatrolRoute;
     public List<Transform> Locations;
     public Transform Player;
+    public int enemyHealth = 10;
+    public int enemyDamage = 1;
 
+    public TextMeshProUGUI healthText;
+    public RawImage healthBar;
+    private bool canHit = true;
+
+    [SerializeField] Camera _mainCam;
+
+    private float maxHealth;
+    private float maxBarWidth;
     private int _locationIndex = 0;
     private NavMeshAgent _agent;
 
@@ -17,13 +30,19 @@ public class EnemyBehavior : MonoBehaviour
         Player = GameObject.Find("Player").transform;
         _agent = GetComponent<NavMeshAgent>();
         GameManager = GameObject.Find("GameManager").GetComponent<GameBehaviour>();
+
+        maxHealth = enemyHealth;
+        healthText.text = enemyHealth + "/" + maxHealth;
+
+        maxBarWidth = healthBar.rectTransform.sizeDelta.x;
+
         InitializePatrolRoute();
         MoveToNextPatrolLocation();
     }
 
     void Update()
     {
-        if(_agent.remainingDistance < 0.2f && !_agent.pathPending)
+        if (_agent.remainingDistance < 0.2f && !_agent.pathPending)
         {
             MoveToNextPatrolLocation();
         }
@@ -31,7 +50,7 @@ public class EnemyBehavior : MonoBehaviour
 
     void InitializePatrolRoute()
     {
-        foreach(Transform child in PatrolRoute)
+        foreach (Transform child in PatrolRoute)
         {
             Locations.Add(child);
         }
@@ -39,12 +58,12 @@ public class EnemyBehavior : MonoBehaviour
 
     void MoveToNextPatrolLocation()
     {
-        if(Locations.Count == 0) return;
+        if (Locations.Count == 0) return;
 
         _agent.destination = Locations[_locationIndex].position;
         _locationIndex = (_locationIndex + 1) % Locations.Count;
     }
-    
+
     void OnTriggerStay(Collider other)
     {
         if (other.name == "Player")
@@ -65,16 +84,36 @@ public class EnemyBehavior : MonoBehaviour
 
     void OnCollisionEnter(Collision collision)
     {
-        if (collision.gameObject.name == "Player")
+        if (collision.gameObject.layer == 7)
         {
-            GameManager.HP--;
-            Debug.Log("Player damaged!");
+            Debug.Log("Enemy damaged!");
+            enemyHealth--;
+            if (enemyHealth == 0) Destroy(this.transform.gameObject);
+            updateEnemyHealth(enemyHealth);
         }
-        else if (collision.gameObject.layer == 7)
+    }
+
+    void OnCollisionStay(Collision collision)
+    {
+        if (collision.gameObject.name == "Player" && canHit)
         {
-            Debug.Log("Enemy defeated!");
-            Destroy(this.transform.gameObject);
+            GameManager.HP -= enemyDamage;
+            canHit = false;
+            StartCoroutine(waiter(GameManager.invincibilityTime));
+            Debug.Log("Player hit for "+enemyDamage+" damage!");
         }
+    }
+
+    void updateEnemyHealth(float health)
+    {
+        healthText.text = health + "/" + maxHealth;
+        healthBar.rectTransform.sizeDelta = new Vector2(maxBarWidth / (maxHealth / health), healthBar.rectTransform.sizeDelta.y);
+    }
+
+    private void LateUpdate()
+    {
+        var rotation = _mainCam.transform.rotation;
+        transform.LookAt(transform.position + rotation * Vector3.forward, rotation * Vector3.up);
     }
 
 
@@ -82,5 +121,11 @@ public class EnemyBehavior : MonoBehaviour
     {
         Gizmos.color = Color.green;
         Gizmos.DrawWireSphere(this.transform.position, 5f);
+    }
+
+    IEnumerator waiter(float waitTime)
+    {
+        yield return new WaitForSeconds(waitTime);
+        canHit = true;
     }
 }
