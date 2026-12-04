@@ -14,6 +14,7 @@ public class EnemyBehavior : MonoBehaviour
     public int enemyHealth = 10;
     public int enemyDamage = 1;
 
+    public GameObject canvas;
     public TextMeshProUGUI healthText;
     public RawImage healthBar;
     private bool canHit = true;
@@ -112,8 +113,7 @@ public class EnemyBehavior : MonoBehaviour
 
     private void LateUpdate()
     {
-        var rotation = _mainCam.transform.rotation;
-        transform.LookAt(transform.position + rotation * Vector3.forward, rotation * Vector3.up);
+        canvas.transform.LookAt(_mainCam.transform.position, Vector3.up);
     }
 
 

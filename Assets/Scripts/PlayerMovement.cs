@@ -8,6 +8,7 @@ public class PlayerMovement : MonoBehaviour
     public GameBehaviour GameManager;
     
     public float MoveSpeed = 10f;
+    public float sprintMult = 1.5f;
     public float JumpVelocity = 5f;
     public float DistanceToGround = 0.1f;
     public LayerMask GroundLayer;
@@ -16,10 +17,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] Camera mainCamera;
     public float drag = 0.1f;
     public float fireDelay = 1f;
-
-    public int magSize = 30;
-
-    private int currentAmmo;
+    
     private CapsuleCollider _col;
     private Rigidbody _rb;
     private bool _isJumping, _isShooting, _isSprinting;
@@ -46,6 +44,7 @@ public class PlayerMovement : MonoBehaviour
     {
         _isJumping |= Keyboard.current.spaceKey.wasPressedThisFrame;
         _isShooting = Mouse.current.leftButton.isPressed;
+        _isSprinting = Keyboard.current.shiftKey.isPressed;
         if(Keyboard.current.rKey.wasPressedThisFrame) GameManager.Ammo = GameManager._magSize;
         // _isSprinting |= Keyboard.current.shiftKey;
     }
@@ -56,7 +55,8 @@ public class PlayerMovement : MonoBehaviour
         move.y = 0f;
 
         // _rb.AddForce(move.normalized * MoveSpeed, ForceMode.Impulse);
-        _rb.MovePosition(this.transform.position + move * Time.fixedDeltaTime * MoveSpeed);
+        if(_isSprinting) _rb.MovePosition(this.transform.position + move * Time.fixedDeltaTime * (MoveSpeed * sprintMult));
+        else _rb.MovePosition(this.transform.position + move * Time.fixedDeltaTime * MoveSpeed);
 
         
         if (_isJumping && IsGrounded())
