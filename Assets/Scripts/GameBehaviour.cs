@@ -5,8 +5,8 @@ using UnityEngine.SceneManagement;
 
 public class GameBehaviour : MonoBehaviour
 {
-    private int _itemsCollected = 0;
     private int _playerHealth = 10;
+    
     
     public float invincibilityTime = 0.5f;
 
@@ -14,30 +14,11 @@ public class GameBehaviour : MonoBehaviour
     public int _currentAmmo;
 
     public TextMeshProUGUI healthText, itemsCollectedText, progressText, ammoText;
-    private string healthBaseText, itemsCollectedBaseText, progressBaseText;
+    public RawImage healthBar;
+    private float maxHealth;
+    private float maxBarWidth;
 
     public Button winConButton;
-
-    public int MaxItems = 4;
-    public int Items
-    {
-        get { return _itemsCollected; }
-        set
-        {
-            _itemsCollected = value;
-            UpdateText(itemsCollectedText, itemsCollectedBaseText, _itemsCollected);
-
-
-            if (_itemsCollected >= MaxItems && _playerHealth > 0)
-            {
-                progressText.text = "You got all the items!";
-                winConButton.gameObject.SetActive(true);
-                Time.timeScale = 0f;
-            }
-            else
-                progressText.text = "Item found, only " + (MaxItems - _itemsCollected) + " more to go!";
-        }
-    }
 
     public int Ammo
     {
@@ -45,7 +26,7 @@ public class GameBehaviour : MonoBehaviour
         set
         {
             _currentAmmo = value;
-            ammoText.text = Ammo.ToString();
+            ammoText.text = Ammo.ToString() + "/" + _magSize;
         }
     }
 
@@ -55,11 +36,13 @@ public class GameBehaviour : MonoBehaviour
         set
         {
             _playerHealth = value;
-            UpdateText(healthText, healthBaseText, _playerHealth);
+            updateHealth(_playerHealth);
 
             if(_playerHealth == 0)
             {
                 winConButton.GetComponentInChildren<TextMeshProUGUI>().text = "You died!";
+                Cursor.lockState = CursorLockMode.None;
+
                 winConButton.gameObject.SetActive(true);
                 Time.timeScale = 0f;
             }
@@ -71,16 +54,21 @@ public class GameBehaviour : MonoBehaviour
         _currentAmmo = _magSize;
         ammoText.text = Ammo.ToString();
 
-        itemsCollectedBaseText = itemsCollectedText.text;
-        UpdateText(itemsCollectedText, itemsCollectedBaseText, _itemsCollected);
+        maxHealth = HP;
+        healthText.text = HP + "/" + maxHealth;
 
-        healthBaseText = healthText.text;
-        UpdateText(healthText, healthBaseText, _playerHealth);
+        maxBarWidth = healthBar.rectTransform.sizeDelta.x;
     }
 
     void UpdateText(TextMeshProUGUI whichText, string baseText, int value)
     {
         whichText.text = baseText + value;
+    }
+    
+    void updateHealth(float health)
+    {
+        healthText.text = health + "/" + maxHealth;
+        healthBar.rectTransform.sizeDelta = new Vector2(maxBarWidth / (maxHealth / health), healthBar.rectTransform.sizeDelta.y);
     }
 
     public void RestartScene()

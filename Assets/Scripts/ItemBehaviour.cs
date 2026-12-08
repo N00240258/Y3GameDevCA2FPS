@@ -9,17 +9,16 @@ public class ItemBehavior : MonoBehaviour
         GameManager = GameObject.Find("GameManager").GetComponent<GameBehaviour>();
     }
 
-    void OnCollisionEnter(Collision collision)
+    void OnTriggerEnter(Collider other)
     {
-        if (collision.gameObject.name == "Player")
+        if (other.gameObject.name == "Player")
         {
-            Debug.Log("Item collected!");
-            GameManager.Items += 1;
-            if(GameManager.HP < 10)
+            if (GameManager.HP < 10)
             {
                 GameManager.HP++;
             }
             Destroy(this.transform.gameObject);
         }
     }
+
 }

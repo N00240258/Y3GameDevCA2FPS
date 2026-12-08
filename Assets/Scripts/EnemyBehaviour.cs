@@ -19,6 +19,7 @@ public class EnemyBehavior : MonoBehaviour
     public RawImage healthBar;
     private bool canHit = true;
 
+    [SerializeField] GameObject healthDrop;
     [SerializeField] Camera _mainCam;
 
     private float maxHealth;
@@ -89,7 +90,11 @@ public class EnemyBehavior : MonoBehaviour
         {
             Debug.Log("Enemy damaged!");
             enemyHealth--;
-            if (enemyHealth == 0) Destroy(this.transform.gameObject);
+            if (enemyHealth == 0)
+            {
+                if(Random.Range(0, 10) < 2) Instantiate(healthDrop, this.transform.position + new Vector3(0, 0.6f, 0), this.transform.rotation);
+                Destroy(this.transform.gameObject);
+            } 
             updateEnemyHealth(enemyHealth);
         }
     }
