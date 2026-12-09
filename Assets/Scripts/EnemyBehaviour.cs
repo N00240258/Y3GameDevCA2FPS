@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
+using UnityEditor.Animations;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.UI;
@@ -22,6 +23,9 @@ public class EnemyBehavior : MonoBehaviour
     [SerializeField] GameObject healthDrop;
     [SerializeField] Camera _mainCam;
 
+    [SerializeField] AnimationClip deathAnimation;
+
+    private Animation animator;
     private float maxHealth;
     private float maxBarWidth;
     private int _locationIndex = 0;
@@ -35,6 +39,8 @@ public class EnemyBehavior : MonoBehaviour
 
         maxHealth = enemyHealth;
         healthText.text = enemyHealth + "/" + maxHealth;
+        animator = GetComponentInChildren<Animation>();
+
 
         maxBarWidth = healthBar.rectTransform.sizeDelta.x;
 
@@ -93,7 +99,9 @@ public class EnemyBehavior : MonoBehaviour
             if (enemyHealth == 0)
             {
                 if(Random.Range(0, 10) < 2) Instantiate(healthDrop, this.transform.position + new Vector3(0, 0.6f, 0), this.transform.rotation);
-                Destroy(this.transform.gameObject);
+                animator.AddClip(deathAnimation, "deathAnimation");
+                animator.Play("deathAnimation");
+                // Destroy(this.transform.gameObject);
             } 
             updateEnemyHealth(enemyHealth);
         }

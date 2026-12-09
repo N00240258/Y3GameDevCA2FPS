@@ -65,9 +65,6 @@ public class PlayerMovement : MonoBehaviour
         if (_isSprinting) _rb.linearVelocity = move * (MoveSpeed * sprintMult) * Time.fixedDeltaTime;
         else _rb.linearVelocity = new Vector3(move.x, 0, move.z) * MoveSpeed * Time.fixedDeltaTime;
         _rb.linearVelocity += new Vector3(0, _velocity, 0) * Time.fixedDeltaTime;
-
-        Debug.Log(_rb.linearVelocity);
-
         
         _isJumping = false;
 
