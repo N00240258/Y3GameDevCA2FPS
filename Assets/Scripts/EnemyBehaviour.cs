@@ -9,8 +9,6 @@ using UnityEngine.UI;
 public class EnemyBehavior : MonoBehaviour
 {
     public GameBehaviour GameManager;
-    public Transform PatrolRoute;
-    public List<Transform> Locations;
     public Transform Player;
     public int enemyHealth = 10;
     public int enemyDamage = 1;
@@ -20,74 +18,36 @@ public class EnemyBehavior : MonoBehaviour
     public RawImage healthBar;
     private bool canHit = true;
 
+
     [SerializeField] GameObject healthDrop;
     [SerializeField] Camera _mainCam;
 
-    [SerializeField] AnimationClip deathAnimation;
+    private Animator animator;
+    [SerializeField] AnimatorController deathAnimation;
 
-    private Animation animator;
     private float maxHealth;
     private float maxBarWidth;
-    private int _locationIndex = 0;
     private NavMeshAgent _agent;
 
     void Start()
     {
         Player = GameObject.Find("Player").transform;
+        _mainCam = Camera.main;
         _agent = GetComponent<NavMeshAgent>();
         GameManager = GameObject.Find("GameManager").GetComponent<GameBehaviour>();
 
         maxHealth = enemyHealth;
         healthText.text = enemyHealth + "/" + maxHealth;
-        animator = GetComponentInChildren<Animation>();
+        animator = GetComponentInChildren<Animator>();
 
 
         maxBarWidth = healthBar.rectTransform.sizeDelta.x;
-
-        InitializePatrolRoute();
-        MoveToNextPatrolLocation();
+        _agent.destination = Player.position;
     }
 
     void Update()
     {
-        if (_agent.remainingDistance < 0.2f && !_agent.pathPending)
-        {
-            MoveToNextPatrolLocation();
-        }
-    }
-
-    void InitializePatrolRoute()
-    {
-        foreach (Transform child in PatrolRoute)
-        {
-            Locations.Add(child);
-        }
-    }
-
-    void MoveToNextPatrolLocation()
-    {
-        if (Locations.Count == 0) return;
-
-        _agent.destination = Locations[_locationIndex].position;
-        _locationIndex = (_locationIndex + 1) % Locations.Count;
-    }
-
-    void OnTriggerStay(Collider other)
-    {
-        if (other.name == "Player")
-        {
-            _agent.destination = Player.position;
-            Debug.Log("Player detected - attack!");
-        }
-    }
-
-    void OnTriggerExit(Collider other)
-    {
-        if (other.name == "Player")
-        {
-            MoveToNextPatrolLocation();
-            Debug.Log("Player out of range, resume patrol");
-        }
+        _agent.destination = Player.position;
     }
 
     void OnCollisionEnter(Collision collision)
@@ -95,13 +55,15 @@ public class EnemyBehavior : MonoBehaviour
         if (collision.gameObject.layer == 7)
         {
             Debug.Log("Enemy damaged!");
-            enemyHealth--;
-            if (enemyHealth == 0)
+            enemyHealth -= GameManager._bulletDamage;
+            if (enemyHealth <= 0)
             {
+                enemyHealth = 0;
                 if(Random.Range(0, 10) < 2) Instantiate(healthDrop, this.transform.position + new Vector3(0, 0.6f, 0), this.transform.rotation);
-                animator.AddClip(deathAnimation, "deathAnimation");
-                animator.Play("deathAnimation");
-                // Destroy(this.transform.gameObject);
+                _agent.enabled = false;
+                this.GetComponentInChildren<CapsuleCollider>().enabled = false;
+                animator.runtimeAnimatorController = deathAnimation;
+                Destroy(this.transform.gameObject, 3f);
             } 
             updateEnemyHealth(enemyHealth);
         }
