@@ -15,7 +15,6 @@ public class PlayerMovement : MonoBehaviour
     public GameObject Bullet;
     public float BulletSpeed = 100f;
     [SerializeField] Camera mainCamera;
-    public float fireDelay = 1f;
 
     private float _velocity;
     private float _gravity = -9.81f;
@@ -78,7 +77,7 @@ public class PlayerMovement : MonoBehaviour
             BulletRB.linearVelocity = mainCamera.transform.forward * BulletSpeed;
             canFire = false;
             GameManager.Ammo--;
-            StartCoroutine(waiter(fireDelay));
+            StartCoroutine(waiter(GameManager.fireDelay));
         }
 
         // _isShooting = false;

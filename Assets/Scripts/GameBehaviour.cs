@@ -15,8 +15,7 @@ public class GameBehaviour : MonoBehaviour
     private int waveIndex = 0;
     public float timeBetweenWaves = 5f;
     private float countdown = 2f;
-    public int Rounds = 0;
-    public TextMeshProUGUI waveCountdownText;
+    public TextMeshProUGUI waveCountdownText, waveCountText ;
 
     public Transform SpawnLocations;
     public Transform bossSpawnPosition;
@@ -26,6 +25,8 @@ public class GameBehaviour : MonoBehaviour
     public int _magSize = 30;
     public int _currentAmmo;
     public int _bulletDamage = 1;
+    public float fireDelay = 1f;
+
 
     public GameObject skeleton;
     public GameObject zombie;
@@ -62,7 +63,7 @@ public class GameBehaviour : MonoBehaviour
                 updateHealth(_playerHealth);
 
                 winConButton.GetComponentInChildren<TextMeshProUGUI>().text = "You died!";
-                UnityEngine.Cursor.lockState = CursorLockMode.None;
+                Cursor.lockState = CursorLockMode.None;
 
                 winConButton.gameObject.SetActive(true);
                 Time.timeScale = 0f;
@@ -75,13 +76,14 @@ public class GameBehaviour : MonoBehaviour
         get {return money;}
         set
         {
-            MoneyCount = value;
-            moneyText.text = "$"+money;
+            money = value;
+            moneyText.text = "$"+money.ToString();
         }
     }
 
     void Start()
     {
+        enemiesAlive = 0;
         _currentAmmo = _magSize;
         ammoText.text = Ammo.ToString() + "/" + _magSize;
         moneyText.text = "$"+money;
@@ -96,8 +98,10 @@ public class GameBehaviour : MonoBehaviour
 
     void Update()
     {
+
         if (enemiesAlive > 0)
         {
+
             return;
         }
 
@@ -106,21 +110,22 @@ public class GameBehaviour : MonoBehaviour
             winConButton.gameObject.SetActive(true);
             Cursor.lockState = CursorLockMode.None;
             Time.timeScale = 0f;
-
         }
 
-        if (countdown <= 0f)
+        if (countdown <= 0f && enemiesAlive <= 0)
         {
             StartCoroutine(SpawnWave());
             countdown = timeBetweenWaves;
             return;
         }
 
+
         countdown -= Time.deltaTime;
 
         countdown = Mathf.Clamp(countdown, 0f, Mathf.Infinity);
 
-        waveCountdownText.text = string.Format("{0:00.00}", countdown);
+        waveCountdownText.text = string.Format("Time until next wave: {0:00.00}", countdown);
+        if(countdown == 0f) waveCountdownText.text = "";
     }
 
     void InitializeSpawnLocations()
@@ -148,7 +153,6 @@ public class GameBehaviour : MonoBehaviour
         Wave wave = waves[waveIndex];
 
         enemiesAlive = wave.skeletonCount + wave.zombieCount + wave.golemCount;
-        Debug.Log(enemiesAlive);
 
         if (wave.skeletonCount >= 0)
         {

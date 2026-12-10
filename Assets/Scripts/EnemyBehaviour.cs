@@ -54,13 +54,12 @@ public class EnemyBehavior : MonoBehaviour
     {
         if (collision.gameObject.layer == 7)
         {
-            Debug.Log("Enemy damaged!");
             enemyHealth -= GameManager._bulletDamage;
             if (enemyHealth <= 0)
             {
                 if(Random.Range(0, 10) < 2) Instantiate(healthDrop, this.transform.position + new Vector3(0, 0.6f, 0), this.transform.rotation);
                 enemyHealth = 0;
-                GameManager.money += moneyDropped;
+                GameManager.MoneyCount += moneyDropped;
 
                 _agent.enabled = false;
                 this.GetComponentInChildren<CapsuleCollider>().enabled = false;
@@ -80,7 +79,6 @@ public class EnemyBehavior : MonoBehaviour
             GameManager.HP -= enemyDamage;
             canHit = false;
             StartCoroutine(waiter(GameManager.invincibilityTime));
-            Debug.Log("Player hit for "+enemyDamage+" damage!");
         }
     }
 
