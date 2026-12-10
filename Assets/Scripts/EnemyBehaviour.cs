@@ -12,6 +12,7 @@ public class EnemyBehavior : MonoBehaviour
     public Transform Player;
     public int enemyHealth = 10;
     public int enemyDamage = 1;
+    public int moneyDropped = 0;
 
     public GameObject canvas;
     public TextMeshProUGUI healthText;
@@ -40,14 +41,13 @@ public class EnemyBehavior : MonoBehaviour
         healthText.text = enemyHealth + "/" + maxHealth;
         animator = GetComponentInChildren<Animator>();
 
-
         maxBarWidth = healthBar.rectTransform.sizeDelta.x;
         _agent.destination = Player.position;
     }
 
     void Update()
     {
-        _agent.destination = Player.position;
+        if(_agent.enabled)_agent.destination = Player.position;
     }
 
     void OnCollisionEnter(Collision collision)
@@ -58,12 +58,16 @@ public class EnemyBehavior : MonoBehaviour
             enemyHealth -= GameManager._bulletDamage;
             if (enemyHealth <= 0)
             {
-                enemyHealth = 0;
                 if(Random.Range(0, 10) < 2) Instantiate(healthDrop, this.transform.position + new Vector3(0, 0.6f, 0), this.transform.rotation);
+                enemyHealth = 0;
+                GameManager.money += moneyDropped;
+
                 _agent.enabled = false;
                 this.GetComponentInChildren<CapsuleCollider>().enabled = false;
                 animator.runtimeAnimatorController = deathAnimation;
-                Destroy(this.transform.gameObject, 3f);
+
+                GameBehaviour.enemiesAlive--;
+                Destroy(this.transform.gameObject, 2f);
             } 
             updateEnemyHealth(enemyHealth);
         }

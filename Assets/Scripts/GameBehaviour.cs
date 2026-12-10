@@ -2,25 +2,36 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using System.Collections;
 using System.Collections.Generic;
 
 public class GameBehaviour : MonoBehaviour
 {
     private int _playerHealth = 10;
-    
     public float invincibilityTime = 0.5f;
+
+    public static int enemiesAlive = 0;
+    public Wave[] waves;
+    private int waveIndex = 0;
+    public float timeBetweenWaves = 5f;
+    private float countdown = 2f;
+    public int Rounds = 0;
+    public TextMeshProUGUI waveCountdownText;
+
     public Transform SpawnLocations;
+    public Transform bossSpawnPosition;
     public List<Transform> Locations;
 
+    public int money = 0;
     public int _magSize = 30;
     public int _currentAmmo;
     public int _bulletDamage = 1;
-    
+
     public GameObject skeleton;
     public GameObject zombie;
     public GameObject golem;
 
-    public TextMeshProUGUI healthText, ammoText;
+    public TextMeshProUGUI healthText, ammoText, moneyText;
     public RawImage healthBar;
     private float maxHealth;
     private float maxBarWidth;
@@ -29,7 +40,7 @@ public class GameBehaviour : MonoBehaviour
 
     public int Ammo
     {
-        get { return _currentAmmo;}
+        get { return _currentAmmo; }
         set
         {
             _currentAmmo = value;
@@ -45,13 +56,13 @@ public class GameBehaviour : MonoBehaviour
             _playerHealth = value;
             updateHealth(_playerHealth);
 
-            if(_playerHealth <= 0)
+            if (_playerHealth <= 0)
             {
                 _playerHealth = 0;
                 updateHealth(_playerHealth);
 
                 winConButton.GetComponentInChildren<TextMeshProUGUI>().text = "You died!";
-                Cursor.lockState = CursorLockMode.None;
+                UnityEngine.Cursor.lockState = CursorLockMode.None;
 
                 winConButton.gameObject.SetActive(true);
                 Time.timeScale = 0f;
@@ -59,10 +70,21 @@ public class GameBehaviour : MonoBehaviour
         }
     }
 
+    public int MoneyCount
+    {
+        get {return money;}
+        set
+        {
+            MoneyCount = value;
+            moneyText.text = "$"+money;
+        }
+    }
+
     void Start()
     {
         _currentAmmo = _magSize;
-        ammoText.text = Ammo.ToString();
+        ammoText.text = Ammo.ToString() + "/" + _magSize;
+        moneyText.text = "$"+money;
 
         maxHealth = HP;
         healthText.text = HP + "/" + maxHealth;
@@ -72,6 +94,35 @@ public class GameBehaviour : MonoBehaviour
         InitializeSpawnLocations();
     }
 
+    void Update()
+    {
+        if (enemiesAlive > 0)
+        {
+            return;
+        }
+
+        if (waveIndex == waves.Length)
+        {
+            winConButton.gameObject.SetActive(true);
+            Cursor.lockState = CursorLockMode.None;
+            Time.timeScale = 0f;
+
+        }
+
+        if (countdown <= 0f)
+        {
+            StartCoroutine(SpawnWave());
+            countdown = timeBetweenWaves;
+            return;
+        }
+
+        countdown -= Time.deltaTime;
+
+        countdown = Mathf.Clamp(countdown, 0f, Mathf.Infinity);
+
+        waveCountdownText.text = string.Format("{0:00.00}", countdown);
+    }
+
     void InitializeSpawnLocations()
     {
         foreach (Transform child in SpawnLocations)
@@ -79,7 +130,7 @@ public class GameBehaviour : MonoBehaviour
             Locations.Add(child);
         }
     }
-    
+
     void updateHealth(float health)
     {
         healthText.text = health + "/" + maxHealth;
@@ -90,6 +141,50 @@ public class GameBehaviour : MonoBehaviour
     {
         SceneManager.LoadScene(0);
         Time.timeScale = 1f;
+    }
+
+    IEnumerator SpawnWave()
+    {
+        Wave wave = waves[waveIndex];
+
+        enemiesAlive = wave.skeletonCount + wave.zombieCount + wave.golemCount;
+        Debug.Log(enemiesAlive);
+
+        if (wave.skeletonCount >= 0)
+        {
+            for (int i = 0; i < wave.skeletonCount; i++)
+            {
+                SpawnEnemy(skeleton);
+                yield return new WaitForSeconds(1f / wave.rate);
+            }
+        }
+
+        if (wave.zombieCount >= 0)
+        {
+            for (int i = 0; i < wave.zombieCount; i++)
+            {
+                SpawnEnemy(zombie);
+                yield return new WaitForSeconds(1f / wave.rate);
+            }
+        }
+
+        if (wave.golemCount >= 0)
+        {
+            for (int i = 0; i < wave.golemCount; i++)
+            {
+                Instantiate(golem, bossSpawnPosition.position, bossSpawnPosition.rotation);
+                yield return new WaitForSeconds(1f / wave.rate);
+            }
+        }
+
+
+        waveIndex++;
+    }
+
+    void SpawnEnemy(GameObject enemy)
+    {
+        Transform spawnPosition = Locations[Random.Range(0, Locations.Count)];
+        Instantiate(enemy, spawnPosition.position, spawnPosition.rotation);
     }
 }
 

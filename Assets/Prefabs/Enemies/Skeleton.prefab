@@ -208,11 +208,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyBehavior
   GameManager: {fileID: 0}
-  PatrolRoute: {fileID: 0}
-  Locations: []
   Player: {fileID: 0}
   enemyHealth: 10
   enemyDamage: 1
+  moneyDropped: 5
   canvas: {fileID: 8154087279449222871}
   healthText: {fileID: 3929368291105120012}
   healthBar: {fileID: 4745302338078590426}
