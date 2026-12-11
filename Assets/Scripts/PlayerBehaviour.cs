@@ -1,7 +1,8 @@
 using System.Collections;
+using TMPro.EditorUtilities;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.Controls;
+using Cursor = UnityEngine.Cursor;
 
 public class PlayerMovement : MonoBehaviour
 {
@@ -15,6 +16,7 @@ public class PlayerMovement : MonoBehaviour
     public GameObject Bullet;
     public float BulletSpeed = 100f;
     [SerializeField] Camera mainCamera;
+    [SerializeField] Canvas shopUI;
 
     private float _velocity;
     private float _gravity = -9.81f;
@@ -32,6 +34,7 @@ public class PlayerMovement : MonoBehaviour
 
         _rb = GetComponent<Rigidbody>();
         _col = GetComponent<CapsuleCollider>();
+        shopUI.enabled = false;
         Cursor.lockState = CursorLockMode.Locked;
     }
 
@@ -45,6 +48,21 @@ public class PlayerMovement : MonoBehaviour
         _isJumping |= Keyboard.current.spaceKey.wasPressedThisFrame;
         _isShooting = Mouse.current.leftButton.isPressed;
         _isSprinting = Keyboard.current.shiftKey.isPressed;
+        if (Keyboard.current.eKey.wasPressedThisFrame)
+        {
+            if (shopUI.enabled)
+            {
+                shopUI.enabled = false;
+                Cursor.lockState = CursorLockMode.Locked;
+                Time.timeScale = 1f;
+            }
+            else
+            {
+                shopUI.enabled = true;
+                Cursor.lockState = CursorLockMode.None;
+                Time.timeScale = 0f;
+            }
+        }
         if (Keyboard.current.rKey.wasPressedThisFrame) GameManager.Ammo = GameManager._magSize;
     }
 
@@ -64,7 +82,7 @@ public class PlayerMovement : MonoBehaviour
         if (_isSprinting) _rb.linearVelocity = move * (MoveSpeed * sprintMult) * Time.fixedDeltaTime;
         else _rb.linearVelocity = new Vector3(move.x, 0, move.z) * MoveSpeed * Time.fixedDeltaTime;
         _rb.linearVelocity += new Vector3(0, _velocity, 0) * Time.fixedDeltaTime;
-        
+
         _isJumping = false;
 
 

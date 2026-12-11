@@ -5,6 +5,13 @@ using UnityEngine.SceneManagement;
 using System.Collections;
 using System.Collections.Generic;
 
+public enum GunType
+{
+    handgun,
+    assault_rifle,
+    sniper
+}
+
 public class GameBehaviour : MonoBehaviour
 {
     private int _playerHealth = 10;
@@ -26,7 +33,7 @@ public class GameBehaviour : MonoBehaviour
     public int _currentAmmo;
     public int _bulletDamage = 1;
     public float fireDelay = 1f;
-
+    public GunType gunType = GunType.handgun;
 
     public GameObject skeleton;
     public GameObject zombie;
